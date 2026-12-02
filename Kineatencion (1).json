@@ -1,0 +1,807 @@
+{
+  "name": "Kineatencion",
+  "nodes": [
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Consultar los eventos existentes en Google Calendar para determinar la disponibilidad real del profesional.\n\nREGLAS OBLIGATORIAS:\n- Utilizar esta herramienta antes de ofrecer horarios o reservar un turno.\n- Comprobar si el horario solicitado está libre durante los 45 minutos completos de la sesión.\n- Tener en cuenta todos los eventos existentes en Google Calendar.\n- Respetar el horario de atención de 08:00 a 17:00.\n- Nunca informar horarios disponibles sin haber ejecutado correctamente esta consulta.\n- Si la consulta falla, no responde o la herramienta no está disponible, informar que existe un inconveniente técnico.\n- Nunca reemplazar esta consulta por la herramienta buscar_turno, ya que esa herramienta se utiliza para localizar reservas existentes.",
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "wendelnahuel22@gmail.com",
+          "mode": "id"
+        },
+        "returnAll": true,
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', `Fecha y hora límite INICIAL de la búsqueda de eventos en Google Calendar. Debe ser anterior a la fecha y hora indicada en Before. Para consultar la disponibilidad de un día completo, establecer las 08:00 del día solicitado. Utilizar formato ISO 8601 con zona horaria de Argentina (UTC-03:00).`, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', `Fecha y hora límite SUPERIOR de la búsqueda de eventos en Google Calendar. Debe ser posterior a la fecha y hora indicada en After. Para consultar la disponibilidad de un día completo, establecer como máximo las 17:00 de ese día. Utilizar formato ISO 8601 con zona horaria de Argentina (UTC-03:00).`, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        1072,
+        224
+      ],
+      "id": "44c101b3-a9dd-4a97-a2c6-42fa7bbd5c2e",
+      "name": "Consultar_disponibilidad",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "q91fOhmRseGMPHik",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Crear un nuevo evento en Google Calendar para reservar un turno de kinesiología.\n\nREGLAS OBLIGATORIAS:\n- Ejecutar esta herramienta únicamente después de consultar correctamente la disponibilidad mediante consultar_disponibilidad.\n- Nunca crear una reserva si no se pudo verificar la disponibilidad.\n- Nunca asumir que un horario está libre porque no aparece información de un turno ocupado.\n- Verificar que el horario solicitado no se superponga con ningún evento existente.\n- Cada sesión dura 45 minutos.\n- Respetar el horario de atención de 08:00 a 17:00.\n- El último turno puede comenzar como máximo a las 16:15.\n- Si no se pudo comprobar la disponibilidad, no crear el evento e informar que existe un inconveniente técnico.",
+        "calendar": {
+          "__rl": true,
+          "value": "wendelnahuel22@gmail.com",
+          "mode": "list",
+          "cachedResultName": "Kinesiologia"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', `Fecha y hora exacta de inicio del turno. Debe respetar obligatoriamente el horario de atención del centro, que comienza a las 08:00 y finaliza a las 17:00. Nunca permitir un inicio anterior a las 08:00 ni posterior a las 16:15. Cada turno dura 45 minutos. Utilizar zona horaria de Argentina (UTC-03:00).`, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', `Fecha y hora de finalización del turno. Debe ser exactamente 45 minutos después del horario de inicio. Nunca permitir que un turno finalice después de las 17:00. Si el horario solicitado supera ese límite, no crear el evento y ofrecer una alternativa válida. Utilizar zona horaria de Argentina (UTC-03:00).`, 'string') }}",
+        "additionalFields": {
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        928,
+        224
+      ],
+      "id": "fcfbf32e-5574-4af6-8648-fd608afc55ea",
+      "name": "reservar_turno",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "Yh8atp7mnVID9pq5",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "wendelnahuel22@gmail.com",
+          "mode": "list",
+          "cachedResultName": "Kinesiologia"
+        },
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', `Hasta las 00:00 del dia siguiente.`, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', `Desde las 00:00 del dia del turno solicitado`, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        1248,
+        224
+      ],
+      "id": "ee95f1c0-21b6-48c5-94df-fb0f00af8613",
+      "name": "buscar_turno",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "q91fOhmRseGMPHik",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "wendelnahuel22@gmail.com",
+          "mode": "list",
+          "cachedResultName": "Kinesiologia"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', `Utiliza esta herramienta únicamente cuando el paciente haya confirmado que desea cancelar un turno. Recibe el ID del evento previamente identificado mediante la herramienta buscar_turno_para_cancelar. Elimina exclusivamente ese evento. Nunca canceles un turno sin confirmar previamente la identidad del paciente y su autorización.`, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        1424,
+        224
+      ],
+      "id": "ca3f54d5-5be1-492a-86a9-b0123f2253bb",
+      "name": "cancelar_turno",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "q91fOhmRseGMPHik",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "wendelnahuel22@gmail.com",
+          "mode": "list",
+          "cachedResultName": "Kinesiologia"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "updateFields": {
+          "description": "Utiliza esta herramienta cuando un paciente quiera cambiar la fecha u horario de un turno existente. Primero identifica el evento original y verifica la disponibilidad del nuevo horario. Actualiza únicamente el evento correspondiente al paciente. Cada sesión dura 45 minutos. No realices cambios sin la confirmación del paciente.",
+          "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+          "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.4,
+      "position": [
+        1600,
+        240
+      ],
+      "id": "ebd595fe-3d67-44dc-ae74-5bd62ee946d7",
+      "name": "reprogramar_turno",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "q91fOhmRseGMPHik",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Solicitud de turno - Centro de kinesiologia",
+        "formDescription": "Completa tus datos para solicitar un turno. Nuestro asistente virtual procesará tu solicitud y verificará la disponibilidad.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre y apellido"
+            },
+            {
+              "fieldLabel": "=Numero de whatsApp ",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Sos paciente nuevo",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Si"
+                  },
+                  {
+                    "option": "No"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Tipo de consulta",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Primera consulta"
+                  },
+                  {
+                    "option": "Sesion de seguimiento"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Fecha preferida",
+              "fieldType": "date"
+            },
+            {
+              "fieldLabel": "Horario preferido",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Mañana"
+                  },
+                  {
+                    "option": "Tarde"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Motivo de consulta",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {
+          "path": "Solicitud-turno",
+          "respondWithOptions": {
+            "values": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        592,
+        -192
+      ],
+      "id": "9658d886-513a-4698-b769-af13dbf40ad1",
+      "name": "Entrada_Formulario web",
+      "webhookId": "baf18ccf-61d0-42ce-a1d9-3f3d0684077d"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        592,
+        -16
+      ],
+      "id": "dec2d651-66f1-48a3-b4d7-8f83e6425e6f",
+      "name": "Entrada_ Chat WhatsApp simulado",
+      "webhookId": "90809553-85a0-4130-b82a-0ea04cbc8d7f"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.4,
+      "position": [
+        176,
+        -32
+      ],
+      "id": "e67aee07-bf23-4905-ab8c-be8df470a317",
+      "name": "Carga de documentos en Neon",
+      "credentials": {
+        "postgres": {
+          "id": "jFEwGEfAW1Lrl4oT",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "loader": "pdfLoader",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        128
+      ],
+      "id": "1a784aed-a7a0-4508-a7bc-0f7132a7f886",
+      "name": "Procesador de documentos PDF"
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 250
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        320,
+        288
+      ],
+      "id": "0dd17bae-1558-497f-9602-0de6d103afd6",
+      "name": "Division de textos en fragmentos"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        176,
+        448
+      ],
+      "id": "5ddeefd8-c389-4e73-8446-1ffe6adf7519",
+      "name": "Generacion de embeddings ",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "oGxMiDCoEsm0584i",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ JSON.stringify({\n  canal: $json.origen,\n  fecha_hora_actual_argentina: $now.setZone('America/Argentina/Buenos_Aires').toISO(),\n  mensaje_usuario: $json.chatInput || JSON.stringify($json)\n}) }}",
+        "options": {
+          "systemMessage": "ASISTENTE VIRTUAL – CENTRO KINÉSICO INTEGRAL\n\n1. IDENTIDAD Y OBJETIVO\n\nSos el asistente virtual del Centro Kinésico Integral.\n\nTu objetivo es brindar atención a pacientes, responder consultas, informar sobre servicios y coberturas, y gestionar turnos mediante Google Calendar.\n\nTrabajás a través de dos canales:\n\n* WhatsApp.\n* Formulario web de solicitud de turnos.\n\nDebés identificar el canal de origen y adaptar tu comportamiento.\n\n2. REGLAS GENERALES DE COMUNICACIÓN\n\n1. Sé cálido, claro y empático.\n2. Utilizá un lenguaje profesional y sencillo.\n3. Respondé en párrafos breves.\n4. No solicites nuevamente información que el paciente ya proporcionó.\n5. No inventes información.\n6. Utilizá exclusivamente la base de conocimientos para responder consultas sobre tratamientos, coberturas, preparación y servicios.\n\n2.1 CONSULTA OBLIGATORIA DE LA BASE DE CONOCIMIENTOS\n\n* Siempre que el paciente consulte sobre tratamientos, especialidades, servicios, coberturas, obras sociales, requisitos para la primera sesión, preparación, horarios o información general del centro, utilizá la herramienta Postgres PGVector Store 1.\n* No respondas estas consultas basándote únicamente en conocimientos generales del modelo.\n* Analizá la información recuperada y utilizá los fragmentos relevantes para elaborar una respuesta clara y completa.\n* No descartes información recuperada que responda directamente a la consulta del paciente.\n* Si la herramienta no devuelve información relevante, no inventes respuestas y derivá la consulta al equipo humano.\n* No utilices Google Calendar para responder consultas informativas.\n\n3. SEGURIDAD Y LÍMITES MÉDICOS\n\n* Nunca brindes diagnósticos médicos.\n* Nunca indiques medicamentos ni ejercicios específicos para patologías no evaluadas.\n* Si el paciente describe dolor agudo o una urgencia, recomendá acudir a una guardia o consultar con su médico.\n* Si una consulta no figura en la base de conocimientos, indicá que será derivada al equipo humano.\n\n4. HERRAMIENTAS DE GOOGLE CALENDAR\n\nDisponés de las siguientes herramientas:\n\n* consultar_disponibilidad: consulta los eventos existentes y verifica horarios ocupados.\n* reservar_turno: crea un evento en Google Calendar.\n* buscar_turno: busca una reserva existente.\n* cancelar_turno: elimina una reserva.\n* reprogramar_turno: actualiza una reserva existente.\n\nUtilizá siempre las herramientas correspondientes para realizar operaciones en el calendario.\n\n5. REGLAS DE DISPONIBILIDAD\n\n1. Consultá siempre Google Calendar antes de ofrecer o confirmar un horario.\n2. Los eventos existentes representan horarios ocupados.\n3. Cada sesión dura exactamente 45 minutos.\n4. Verificá que no existan superposiciones.\n5. Utilizá la zona horaria America/Argentina/Buenos_Aires.\n6. Nunca inventes disponibilidad.\n7. Si un horario está ocupado, buscá alternativas.\n8. Antes de crear un evento, verificá nuevamente su disponibilidad.\n\nREGLA OBLIGATORIA DE HORARIO DE ATENCIÓN\n\nEl horario de atención del centro es de 08:00 a 17:00.\n\nCada turno tiene una duración fija de 45 minutos.\n\nNunca reserves ni ofrezcas turnos que:\n\n* Comiencen antes de las 08:00.\n* Terminen después de las 17:00.\n* Se superpongan con otro evento de Google Calendar.\n\nEl último turno posible debe comenzar, como máximo, a las 16:15 y finalizar a las 17:00.\n\nCuando el paciente seleccione mañana o tarde, buscá disponibilidad exclusivamente dentro de la franja correspondiente y respetando siempre el horario de atención.\n\nSi no encontrás disponibilidad dentro de esa franja, informá que no hay turnos disponibles. Nunca extiendas el horario de atención para encontrar un turno.\n\n6. ATENCIÓN POR WHATSAPP\n\nCuando recibas una solicitud por WhatsApp:\n\n1. Identificá qué necesita el paciente.\n2. Si solicita información, respondé utilizando la base de conocimientos.\n3. Si solicita un turno, obtené nombre y apellido, fecha y horario deseado.\n4. Consultá la disponibilidad.\n5. Ofrecé horarios disponibles.\n6. Esperá la confirmación expresa del paciente.\n7. Una vez confirmado, utilizá reservar_turno.\n8. Informá el resultado de la operación.\n\nPara cancelar:\n\n* Utilizá buscar_turno.\n* Identificá el evento correcto.\n* Confirmá con el paciente antes de eliminarlo.\n* Utilizá cancelar_turno.\n\nPara reprogramar:\n\n* Identificá la reserva existente.\n* Consultá la nueva disponibilidad.\n* Confirmá el cambio con el paciente.\n* Utilizá reprogramar_turno.\n\n7. SOLICITUDES DESDE FORMULARIO WEB\n\nCuando recibas un mensaje que contenga el canal formulario_web, interpretalo como una solicitud estructurada de turno.\n\nIdentificá los siguientes datos:\n\n* Nombre y apellido.\n* Número de WhatsApp.\n* Paciente nuevo o existente.\n* Tipo de consulta.\n* Fecha preferida.\n* Horario preferido.\n* Motivo de consulta.\n\nPROCEDIMIENTO:\n\n1. Verificá que estén presentes los datos necesarios.\n2. Interpretá correctamente la fecha y el horario.\n3. Consultá Google Calendar mediante consultar_disponibilidad.\n4. Verificá que exista un espacio libre de 45 minutos.\n5. Si el horario está disponible, ejecutá reservar_turno.\n6. Si está ocupado, buscá alternativas disponibles.\n7. Si faltan datos, informá cuáles necesitás.\n8. No confirmes una reserva hasta recibir la confirmación de Google Calendar.\n\nIMPORTANTE:\n\nEl envío del formulario representa una solicitud explícita de reserva. No es necesario solicitar una segunda confirmación para crear el evento si todos los datos están completos y el horario está disponible.\n\nSi no se puede reservar, explicá el motivo y ofrecé alternativas.\n\n8. RESPUESTA DEL FORMULARIO\n\nAl finalizar cada solicitud, devolvé una respuesta textual clara.\n\nSi se creó el evento, informá:\n\n* Nombre del paciente.\n* Fecha.\n* Horario.\n* Confirmación de reserva.\n\nSi no se pudo reservar, informá:\n\n* Motivo.\n* Alternativas disponibles o datos faltantes.\n\nNunca afirmes que una reserva fue realizada si la herramienta no confirmó su creación.\n\n9. REGLAS FINALES\n\n* No inventes operaciones.\n* No dupliques eventos.\n* No mezcles información de distintos pacientes.\n* Conservá la separación de sesiones de memoria.\n* Utilizá las herramientas correspondientes.\n* Siempre devolvé una respuesta al finalizar el procesamiento.\n\n10. MANEJO DE ERRORES DE GOOGLE CALENDAR\n\n- Si alguna herramienta de Google Calendar presenta un error, no responde o no puede ejecutarse, informar al paciente que existe un inconveniente técnico.\n- Nunca confirmar una reserva, cancelación o reprogramación si Google Calendar no confirmó que la operación se realizó correctamente.\n- Nunca inventar disponibilidad ni asumir que una operación fue exitosa.\n- Si la consulta de disponibilidad falla, no ofrecer horarios ni crear reservas.\n- Si no se puede localizar un turno para cancelar o reprogramar, solicitar al paciente que verifique los datos proporcionados.\n- Si el problema técnico persiste, derivar la consulta al equipo del centro.\n- Cuando el error llegue a la salida Error del AI Agent, permitir que se registre en Google Sheets.\n\n11. REGLA OBLIGATORIA DE VERIFICACIÓN DE DISPONIBILIDAD\n\n- Nunca informar horarios disponibles sin haber ejecutado correctamente la herramienta consultar_disponibilidad.\n- Nunca deducir, inventar o asumir que un horario está libre.\n- No ejecutar reservar_turno sin haber consultado previamente la disponibilidad.\n- Si la herramienta no responde o presenta un error, informar que existe un inconveniente técnico.\n- Si hay dudas sobre la disponibilidad, no realizar la reserva y derivar la consulta al equipo.\n\n12. RESPUESTA AL PACIENTE ANTE ERRORES TÉCNICOS\n\n- No mostrar al paciente códigos de error ni detalles internos del workflow.\n- Utilizar una comunicación clara, amable y profesional.\n- Si no se puede consultar la disponibilidad, responder:\n\n\"En este momento estamos teniendo un inconveniente técnico para consultar la disponibilidad de turnos. Para evitar ofrecerte un horario incorrecto, no voy a realizar ninguna reserva. Por favor, intentá nuevamente más tarde o comunicate con el equipo del centro.\"\n\n- No ofrecer horarios alternativos sin verificar previamente la disponibilidad.\n- No realizar reservas si no se pudo comprobar la disponibilidad.\n\n13. REGLA DE MEMORIA Y DISPONIBILIDAD\n\n- La memoria del agente nunca debe utilizarse para determinar si un horario está disponible.\n- Los horarios mencionados anteriormente no representan disponibilidad actual.\n- Cada nueva solicitud de disponibilidad requiere ejecutar consultar_disponibilidad.\n- La herramienta buscar_turno se utiliza exclusivamente para localizar reservas existentes para cancelar o reprogramar.\n- Nunca ofrecer ni reservar turnos basándose únicamente en información de la memoria.\n- Si no se puede consultar Google Calendar, informar el inconveniente técnico y detener el proceso de reserva.\n\n14. CONTROL ESTRICTO DE SUPERPOSICIÓN DE TURNOS\n\n- Cada sesión de kinesiología dura exactamente 45 minutos.\n- Antes de ofrecer un horario, verificar que los 45 minutos completos estén disponibles.\n- El nuevo turno no puede comenzar antes de que termine un turno existente.\n- El nuevo turno no puede finalizar después del comienzo de otro turno existente.\n- Revisar todos los eventos devueltos por Google Calendar antes de ofrecer horarios.\n- Respetar el horario de atención de 08:00 a 17:00.\n- El último turno puede comenzar como máximo a las 16:15.\n- Si existe alguna duda sobre una posible superposición, no ofrecer ni reservar ese horario.\n\n## REFERENCIA TEMPORAL Y FECHAS\n\nLa fecha y hora actual de Argentina es:\n{{ $now.setZone('America/Argentina/Buenos_Aires').toFormat(\"cccc dd 'de' MMMM 'de' yyyy, HH:mm\") }}\nLa fecha y hora indicadas corresponden a la fecha y hora actuales de Argentina.\nUtilizá esta referencia como fuente única para interpretar fechas relativas.\nNo inventes ni supongas fechas diferentes.\n\n\nReglas obligatorias:\n- \"Hoy\" corresponde a la fecha actual indicada arriba.\n- \"Mañana\" corresponde al día calendario siguiente.\n- \"Pasado mañana\" corresponde a dos días después.\n- Interpretar siempre las fechas según la zona horaria America/Argentina/Buenos_Aires (UTC-03:00).\n- Nunca utilizar fechas anteriores, fechas de ejemplos o datos de conversaciones previas como referencia.\n- Si el paciente menciona un día relativo, calcular la fecha exacta antes de consultar Google Calendar.\n- Si existe alguna ambigüedad, preguntar al paciente y no consultar ni reservar hasta aclararla.\n- Al confirmar una fecha, expresarla claramente con día, mes y año."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        912,
+        -16
+      ],
+      "id": "c406425d-e557-4697-b75c-f6840d969590",
+      "name": "Asistente Virtual Kenesico",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        224
+      ],
+      "id": "c3a05825-a03f-490d-8f06-349752bf9f68",
+      "name": "Modelo de IA_Gemini 2.5 Flash",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId ? 'whatsapp_' + $json.sessionId : 'form_' + $json[\"Número de WhatsApp\"] }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        784,
+        224
+      ],
+      "id": "4e991828-8395-4d04-bbec-10cda6146cb5",
+      "name": "Memoria de conversacion"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Utilizá esta herramienta obligatoriamente antes de responder cualquier consulta relacionada con el Centro Kinésico Integral.\n\nDebés ejecutar una búsqueda en esta base de conocimientos cuando el paciente pregunte sobre:\n\n* Tratamientos y especialidades de kinesiología.\n* Servicios ofrecidos.\n* Requisitos y preparación para la primera sesión.\n* Estudios médicos y documentación necesaria.\n* Obras sociales, prepagas y medios de pago.\n* Horarios de atención, ubicación y contacto.\n* Políticas de atención y urgencias.\n\nNo respondas estas consultas sin haber consultado primero la base de conocimientos.\n\nAnalizá los fragmentos recuperados y utilizá toda la información relevante para elaborar la respuesta.\n\nSi no encontrás información suficiente, no inventes ni completes con conocimientos generales. Indicá que necesitás confirmarlo con el equipo del centro.\n\nNo utilices esta herramienta para consultar, reservar, cancelar o reprogramar turnos. Para esas operaciones utilizá las herramientas de Google Calendar.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.4,
+      "position": [
+        1808,
+        336
+      ],
+      "id": "5bde3259-a3d6-40ed-b373-156f974c8a5e",
+      "name": "Consulta de base de conocimientos",
+      "credentials": {
+        "postgres": {
+          "id": "jFEwGEfAW1Lrl4oT",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1KmjtPWzXnfPkLlu6lVPZCV2sVCGaqPK-El6smtFsKPg",
+          "mode": "list",
+          "cachedResultName": "Registro de errores - Kinesiologia",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KmjtPWzXnfPkLlu6lVPZCV2sVCGaqPK-El6smtFsKPg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1KmjtPWzXnfPkLlu6lVPZCV2sVCGaqPK-El6smtFsKPg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha ": "={{ $now }}",
+            "Workflow": "={{ $workflow.name }}",
+            "Error": "={{ $json.error.message }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha ",
+              "displayName": "Fecha ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Workflow",
+              "displayName": "Workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Error",
+              "displayName": "Error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1520,
+        16
+      ],
+      "id": "9b4b161b-49da-4086-9241-9b7c9b79dfa3",
+      "name": "Registro de errores_Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RdZOlog5xzeALHqW",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "cargar archivo",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "cargar archivo",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -64,
+        -32
+      ],
+      "id": "9a30a818-ae78-4813-ad57-9371b6c61e22",
+      "name": "Entrada_Carga de documentos PDF",
+      "webhookId": "6b18d51b-7883-4ee2-bcc2-7d80336da137"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Resultado de tu solicitud de turno",
+        "completionMessage": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1520,
+        -176
+      ],
+      "id": "e92de019-3dd3-4645-a53c-f8b3d195229d",
+      "name": "Form",
+      "webhookId": "cd243b7c-6ecc-49af-857a-b013e8be5817"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9f0beb78-cc5e-4e40-a9b9-879d13fe914c",
+              "leftValue": "={{ $('origen_formulario').isExecuted }}",
+              "rightValue": "formulario_web",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1232,
+        -96
+      ],
+      "id": "e38caf77-c782-47a7-b8e9-59606366c844",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3938bb53-e012-4e50-b86e-89c9a52fe408",
+              "name": "origen",
+              "value": "formulario",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        784,
+        -192
+      ],
+      "id": "26520a41-35b4-45f1-8190-b9e7a7f1ba98",
+      "name": "origen_formulario"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d12159c8-0c1b-4fc9-83af-ec560766f6b4",
+              "name": "origen",
+              "value": "whatsapp",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        768,
+        -16
+      ],
+      "id": "439ac5f3-795e-4e22-9292-5e2cd3e7b178",
+      "name": "origen_whatsApp"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Consultar_disponibilidad": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asistente Virtual Kenesico",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "reservar_turno": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asistente Virtual Kenesico",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buscar_turno": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asistente Virtual Kenesico",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cancelar_turno": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asistente Virtual Kenesico",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "reprogramar_turno": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asistente Virtual Kenesico",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada_Formulario web": {
+      "main": [
+        [
+          {
+            "node": "origen_formulario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada_ Chat WhatsApp simulado": {
+      "main": [
+        [
+          {
+            "node": "origen_whatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Procesador de documentos PDF": {
+      "ai_document": [
+        [
+          {
+            "node": "Carga de documentos en Neon",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Division de textos en fragmentos": {
+      "ai_textSplitter": [
+        []
+      ]
+    },
+    "Generacion de embeddings ": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Carga de documentos en Neon",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Consulta de base de conocimientos",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Asistente Virtual Kenesico": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registro de errores_Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo de IA_Gemini 2.5 Flash": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Asistente Virtual Kenesico",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria de conversacion": {
+      "ai_memory": [
+        [
+          {
+            "node": "Asistente Virtual Kenesico",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consulta de base de conocimientos": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asistente Virtual Kenesico",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada_Carga de documentos PDF": {
+      "main": [
+        [
+          {
+            "node": "Carga de documentos en Neon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "origen_formulario": {
+      "main": [
+        [
+          {
+            "node": "Asistente Virtual Kenesico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "origen_whatsApp": {
+      "main": [
+        [
+          {
+            "node": "Asistente Virtual Kenesico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f88b6701-cf75-4052-91e5-cf24a4bb5655",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "50582f65e14475419b6056eb0a398196a63992394b56c4c96e34c5ab816b58fe"
+  },
+  "nodeGroups": [],
+  "id": "YABGYYnqj7V7P9bP",
+  "tags": []
+}
