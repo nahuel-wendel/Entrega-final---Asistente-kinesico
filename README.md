@@ -386,7 +386,7 @@ Las capturas de pantalla de la implementación y de las ejecuciones de prueba se
 
 10. Archivos del repositorio
 
-* Kineatencion.json: exportación del workflow de n8n.
+* Kineatencion (1).json: exportación del workflow de n8n.
 * README.md: documentación del proyecto.
 * capturas/: evidencias visuales del desarrollo y las pruebas.
 
